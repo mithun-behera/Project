@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Indian Flag – HTML/CSS/JS</title>
+<style>
+  /* ---- Theme + sizing ---- */
+  :root{
+    /* Change this in JS via the slider */
+    --flag-height: 220px;          /* flag height */
+    --ratio: 1.5;                  /* Indian flag length:height = 3:2 => 1.5 */
+    --flag-width: calc(var(--flag-height) * var(--ratio));
+    --saffron: #ff9933;
+    --green:   #138808;
+    --white:   #ffffff;
+    --navy:    #000080;
+    --pole:    #8c8c8c;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    background:#0b1220;
+    color:#e9eef9;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }
+
+  .wrap{
+    width: min(92vw, 900px);
+    display:grid;
+    gap: 16px;
+    justify-items:center;
+  }
+
+  /* ---- Controls ---- */
+  .controls{
+    width:100%;
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    justify-content:center;
+    background:#121a2e;
+    border:1px solid #1f2947;
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .controls label{ opacity:.9; }
+  .controls input[type="range"]{ width:min(360px, 70vw); }
+  .btn{
+    border:1px solid #2b3966;
+    background:#182242;
+    padding:8px 12px;
+    border-radius:8px;
+    color:#dfe8ff;
+    cursor:pointer;
+  }
+  .btn:hover{ filter:brightness(1.1); }
+
+  /* ---- Scene: pole + flag ---- */
+  .scene{
+    position:relative;
+    width: calc(var(--flag-width) + 48px);
+    display:flex;
+    gap: 10px;
+    align-items:flex-start;
+  }
+
+  /* Pole */
+  .pole{
+    width: 12px;
+    height: calc(var(--flag-height) + 160px);
+    background: linear-gradient(#c9c9c9, #8c8c8c);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .pole-cap{
+    width: 22px;
+    height: 10px;
+    background: #b3b3b3;
+    border-radius: 6px;
+    margin-left: -5px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.35);
+  }
+  .pole-base{
+    position:absolute;
+    left: -4px;
+    top: calc(var(--flag-height) + 40px);
+    width: 28px;
+    height: 120px;
+    background: linear-gradient(#9b9b9b, #6f6f6f);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.45);
+  }
+
+  /* Flag */
+  .flag{
+    position:relative;
+    width: var(--flag-width);
+    height: var(--flag-height);
+    border: 1px solid rgba(0,0,0,.3);
+    border-left: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    transform-origin: left center;
+    overflow: hidden;
+  }
+
+  /* Waving effect (toggle via JS by adding/removing .wave) */
+  .wave{
+    animation: wave 3.2s ease-in-out infinite;
+  }
+  @keyframes wave{
+    0%   { transform: perspective(900px) rotateY(0deg) translateY(0px); }
+    50%  { transform: perspective(900px) rotateY(10deg) translateY(-2px); }
+    100% { transform: perspective(900px) rotateY(0deg) translateY(0px); }
+  }
+
+  /* Stripes */
+  .stripe{
+    width:100%;
+    height: calc(var(--flag-height) / 3);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .saffron{ background: var(--saffron); }
+  .white{   background: var(--white);   }
+  .green{   background: var(--green);   }
+
+  /* A tiny fabric shading for realism */
+  .stripe::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(90deg,
+        rgba(0,0,0,0.06),
+        transparent 18% 82%,
+        rgba(0,0,0,0.06));
+    pointer-events:none;
+    mix-blend-mode:multiply;
+  }
+
+  /* Chakra (pure CSS) */
+  .chakra{
+    position:relative;
+    width: calc(var(--flag-height) * 0.75);   /* 3/4 of flag height */
+    height: calc(var(--flag-height) * 0.75);
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    /* Outer rim */
+    background:
+      radial-gradient(circle at 50% 50%,
+        transparent 0 49%,
+        var(--navy) 49% 50%,
+        transparent 50%);
+    /* Keep on top of stripe shading */
+    z-index:1;
+  }
+
+  /* spokes */
+  .chakra::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:
+      repeating-conic-gradient(var(--navy) 0 7.5deg, transparent 7.5deg 15deg); /* 24 spokes (360/24 = 15deg) */
+    /* Show spokes only between inner hub and the rim */
+    -webkit-mask:
+      radial-gradient(circle, transparent 0 18%, black 18% 49%, transparent 49%);
+            mask:
+      radial-gradient(circle, transparent 0 18%, black 18% 49%, transparent 49%);
+  }
+
+  /* hub + center dot */
+  .chakra::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    background:
+      radial-gradient(circle,
+        var(--navy) 0 3%,        /* center dot */
+        white 3% 18%,            /* white hub */
+        transparent 18%);
+  }
+
+  /* Caption */
+  .caption{
+    font-size:.9rem;
+    opacity:.9;
+    text-align:center;
+  }
+
+  /* Mobile niceties */
+  @media (max-width: 520px){
+    :root{ --flag-height: 160px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin:6px 0 0;">Indian Flag – HTML • CSS • JS</h1>
+
+    <div class="controls" role="group" aria-label="Flag controls">
+      <label>
+        Size:
+        <input id="size" type="range" min="120" max="420" value="220" />
+        <span id="sizeVal">220px</span>
+      </label>
+
+      <label>
+        <input id="waveToggle" type="checkbox" checked />
+        Wave
+      </label>
+
+      <button id="resetBtn" class="btn" type="button">Reset</button>
+    </div>
+
+    <div class="scene" aria-label="Indian National Flag">
+      <div class="pole-cap" aria-hidden="true"></div>
+      <div class="pole" aria-hidden="true"></div>
+
+      <div id="flag" class="flag wave" aria-hidden="false">
+        <div class="stripe saffron"></div>
+
+        <div class="stripe white">
+          <div class="chakra" aria-label="Ashoka Chakra with 24 spokes"></div>
+        </div>
+
+        <div class="stripe green"></div>
+      </div>
+
+      <div class="pole-base" aria-hidden="true"></div>
+    </div>
+
+    <p class="caption">
+      Ratio 3:2 (length:height). Chakra diameter is 3/4 of flag height, with 24 spokes.
+    </p>
+  </div>
+
+<script>
+  // --- Controls logic ---
+  const root = document.documentElement;
+  const size = document.getElementById('size');
+  const sizeVal = document.getElementById('sizeVal');
+  const flag = document.getElementById('flag');
+  const waveToggle = document.getElementById('waveToggle');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function setHeight(px){
+    root.style.setProperty('--flag-height', px + 'px');
+    sizeVal.textContent = px + 'px';
+  }
+
+  size.addEventListener('input', (e)=> setHeight(e.target.value));
+  waveToggle.addEventListener('change', (e)=>{
+    flag.classList.toggle('wave', e.target.checked);
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    size.value = 220;
+    setHeight(220);
+    waveToggle.checked = true;
+    flag.classList.add('wave');
+  });
+
+  // init text on first load (in case ranges render differently)
+  setHeight(size.value);
+</script>
+</body>
+</html>
